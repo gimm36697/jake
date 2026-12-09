@@ -12,6 +12,13 @@
   --club: #1f8a5b;  --club-bg: #e0f3ea;
   --bcast: #d0701a; --bcast-bg: #fcebdb;
   --after: #8a4fc7; --after-bg: #f0e6fa;
+  --hb5: #0e7c86; --hb5-bg: #dcf2f3;
+  --hb4: #4a56c4; --hb4-bg: #e6e8fa;
+  --office: #c0392b; --office-bg: #fbe3e0;
+  --out: #56636d; --out-bg: #e3e8ec;
+  --wc: #8a6a2f; --wc-bg: #f3ead8;
+  --perf: #c2307f; --perf-bg: #fbe1ee;
+  --skill: #627417; --skill-bg: #eaf0cf;
   --empty-bg: #eef0ec; --shadow: 0 10px 40px rgba(20,30,25,.18);
   --f-body: "IBM Plex Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -24,6 +31,13 @@
   --club: #5cc493;  --club-bg: #173528;
   --bcast: #f0a35c; --bcast-bg: #3d2a17;
   --after: #c39af0; --after-bg: #301f44;
+  --hb5: #5cc9d3; --hb5-bg: #14383b;
+  --hb4: #98a3f2; --hb4-bg: #232850;
+  --office: #f08a7c; --office-bg: #46201c;
+  --out: #aab6c0; --out-bg: #2b3238;
+  --wc: #d9b36a; --wc-bg: #3a2f17;
+  --perf: #f08cbc; --perf-bg: #471c33;
+  --skill: #bdd35a; --skill-bg: #333b14;
   --empty-bg: #232925; --shadow: 0 10px 40px rgba(0,0,0,.5); color-scheme: dark; } }
 
 * { box-sizing: border-box; }
@@ -53,6 +67,13 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-
 .pl-club  { color: var(--club);  background: var(--club-bg); }
 .pl-bcast { color: var(--bcast); background: var(--bcast-bg); }
 .pl-after { color: var(--after); background: var(--after-bg); }
+.pl-hb5 { color: var(--hb5); background: var(--hb5-bg); }
+.pl-hb4 { color: var(--hb4); background: var(--hb4-bg); }
+.pl-office { color: var(--office); background: var(--office-bg); }
+.pl-out { color: var(--out); background: var(--out-bg); }
+.pl-wc { color: var(--wc); background: var(--wc-bg); }
+.pl-perf { color: var(--perf); background: var(--perf-bg); }
+.pl-skill { color: var(--skill); background: var(--skill-bg); }
 .pl-none  { color: var(--muted); background: var(--empty-bg); }
 
 .hint { margin: 0; color: var(--muted); font-size: .9rem; }
@@ -63,12 +84,14 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-
 .seat .no { grid-row: span 3; font-family: var(--f-mono); font-weight: 600; font-size: 1.6rem; font-variant-numeric: tabular-nums; width: 2.2ch; text-align: center; }
 .seat .ln { display: flex; gap: 6px; align-items: center; font-size: .82rem; min-width: 0; }
 .seat .ln b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: .75rem; width: 2.4ch; }
-.seat .ln span { padding: 0 7px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat .ln span { padding: 0 5px; font-size: .78rem; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seat.done { border-color: var(--club); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .scrim { position: fixed; inset: 0; background: rgba(10,15,12,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
-.sheet { background: var(--surface); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; box-shadow: var(--shadow); padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; max-height: 92vh; overflow-y: auto; }
+.sheet { background: var(--surface); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; box-shadow: var(--shadow); padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; max-height: 92vh; max-height: 92dvh; }
+.sheet #periodFields { overflow-y: auto; min-height: 0; flex: 1 1 auto; -webkit-overflow-scrolling: touch; }
+.sheet header, .sheet .msg, .sheet .actions { flex: none; }
 @media (min-width: 640px) { .scrim { align-items: center; } .sheet { border-radius: 18px; } }
 .sheet header { display: flex; justify-content: space-between; align-items: center; }
 .sheet h3 { margin: 0; font-size: 1.25rem; }
@@ -77,12 +100,19 @@ fieldset { border: 0; padding: 0; margin: 0; }
 legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom: 8px; }
 .opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .opts input { position: absolute; opacity: 0; pointer-events: none; }
-.opts label { cursor: pointer; text-align: center; padding: 10px 4px; border-radius: 10px; border: 1.5px solid var(--line); font-size: .9rem; font-weight: 500; color: var(--fg); background: var(--surface); }
+.opts label { cursor: pointer; text-align: center; padding: 10px 2px; white-space: nowrap; border-radius: 10px; border: 1.5px solid var(--line); font-size: .86rem; font-weight: 500; color: var(--fg); background: var(--surface); }
 .opts input:focus-visible + label { outline: 3px solid var(--study); outline-offset: 1px; }
 .opts input[value="study"]:checked + label { background: var(--study-bg); border-color: var(--study); color: var(--study); }
 .opts input[value="club"]:checked + label  { background: var(--club-bg);  border-color: var(--club);  color: var(--club); }
 .opts input[value="bcast"]:checked + label { background: var(--bcast-bg); border-color: var(--bcast); color: var(--bcast); }
 .opts input[value="after"]:checked + label { background: var(--after-bg); border-color: var(--after); color: var(--after); }
+.opts input[value="hb5"]:checked + label { background: var(--hb5-bg); border-color: var(--hb5); color: var(--hb5); }
+.opts input[value="hb4"]:checked + label { background: var(--hb4-bg); border-color: var(--hb4); color: var(--hb4); }
+.opts input[value="office"]:checked + label { background: var(--office-bg); border-color: var(--office); color: var(--office); }
+.opts input[value="out"]:checked + label { background: var(--out-bg); border-color: var(--out); color: var(--out); }
+.opts input[value="wc"]:checked + label { background: var(--wc-bg); border-color: var(--wc); color: var(--wc); }
+.opts input[value="perf"]:checked + label { background: var(--perf-bg); border-color: var(--perf); color: var(--perf); }
+.opts input[value="skill"]:checked + label { background: var(--skill-bg); border-color: var(--skill); color: var(--skill); }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: .95rem; }
 .btn.primary { background: var(--ink); color: var(--ink-fg); flex: 1; }
@@ -174,7 +204,7 @@ const DB_URL = "https://wichck-d7d65-default-rtdb.firebaseio.com";
   const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML;
   const N = 18;
   const PERIODS = [["p8", "8교시"], ["p9", "9교시"], ["p10", "10교시"]];
-  const PLACES = [["study", "학습실"], ["club", "동아리"], ["bcast", "방송부"], ["after", "방과후"]];
+  const PLACES = [["study", "학습실"], ["club", "동아리"], ["bcast", "방송부"], ["after", "방과후"], ["hb5", "5층 H.B"], ["hb4", "4층 H.B"], ["office", "교무실"], ["out", "외출"], ["wc", "화장실"], ["perf", "수행평가"], ["skill", "기능사"]];
   const PLACE_NAME = Object.fromEntries(PLACES);
   const LS_KEY = "jaseup-db-url";
   const $ = id => document.getElementById(id);
@@ -213,13 +243,13 @@ const DB_URL = "https://wichck-d7d65-default-rtdb.firebaseio.com";
   function render() {
     const tally = $("tally"); tally.textContent = "";
     for (const [pk, plabel] of PERIODS) {
-      const counts = { study: 0, club: 0, bcast: 0, after: 0 }; let none = 0;
+      const counts = Object.fromEntries(PLACES.map(([k]) => [k, 0])); let none = 0;
       for (let n = 1; n <= N; n++) { const v = entry(n)?.[pk]; if (v && v in counts) counts[v]++; else none++; }
       const col = document.createElement("div"); col.className = "tcol";
       const h = document.createElement("h2"); h.textContent = plabel;
       const s = document.createElement("span"); s.textContent = `${N - none}/${N}명 체크`; h.append(s);
       const tr = document.createElement("div"); tr.className = "trow";
-      for (const [k, name] of PLACES) { const c = document.createElement("span"); c.className = "tchip pl-" + k; c.textContent = `${name} ${counts[k]}`; tr.append(c); }
+      for (const [k, name] of PLACES) { if (!counts[k]) continue; const c = document.createElement("span"); c.className = "tchip pl-" + k; c.textContent = `${name} ${counts[k]}`; tr.append(c); }
       const c = document.createElement("span"); c.className = "tchip pl-none"; c.textContent = `미체크 ${none}`; tr.append(c);
       col.append(h, tr); tally.append(col);
     }
