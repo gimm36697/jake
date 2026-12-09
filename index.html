@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>자습 위치판</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<style>
+:root {
+  --bg: #f3f4f1; --surface: #ffffff; --fg: #1d2420; --muted: #66706a; --line: #d9ddd7;
+  --ink: #23412f; --ink-fg: #f4f7f2;
+  --study: #2f6fd6; --study-bg: #e4eefc;
+  --club: #1f8a5b;  --club-bg: #e0f3ea;
+  --bcast: #d0701a; --bcast-bg: #fcebdb;
+  --after: #8a4fc7; --after-bg: #f0e6fa;
+  --empty-bg: #eef0ec; --shadow: 0 10px 40px rgba(20,30,25,.18);
+  --f-body: "IBM Plex Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #121614; --surface: #1b201d; --fg: #e7ebe6; --muted: #98a29b; --line: #2d3430;
+  --ink: #2c5a3f; --ink-fg: #eef4ee;
+  --study: #7aa9f5; --study-bg: #1d2c47;
+  --club: #5cc493;  --club-bg: #173528;
+  --bcast: #f0a35c; --bcast-bg: #3d2a17;
+  --after: #c39af0; --after-bg: #301f44;
+  --empty-bg: #232925; --shadow: 0 10px 40px rgba(0,0,0,.5); color-scheme: dark; } }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 18px; }
+
+.board { background: var(--ink); color: var(--ink-fg); border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; justify-content: space-between; }
+.board h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.board .date { opacity: .8; font-size: .95rem; }
+.clocks { display: flex; gap: 24px; flex-wrap: wrap; }
+.clock .lbl { font-size: .72rem; letter-spacing: .08em; opacity: .7; }
+.clock .val { font-family: var(--f-mono); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.status { font-size: .85rem; color: var(--muted); min-height: 1.2em; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.status.warn { color: var(--bcast); }
+.linkbtn { all: unset; cursor: pointer; color: var(--muted); text-decoration: underline; font-size: .85rem; }
+
+.tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tcol { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.tcol h2 { margin: 0; font-size: .95rem; font-weight: 700; display: flex; justify-content: space-between; }
+.tcol h2 span { color: var(--muted); font-weight: 500; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.trow { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchip { font-size: .8rem; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.pl-study { color: var(--study); background: var(--study-bg); }
+.pl-club  { color: var(--club);  background: var(--club-bg); }
+.pl-bcast { color: var(--bcast); background: var(--bcast-bg); }
+.pl-after { color: var(--after); background: var(--after-bg); }
+.pl-none  { color: var(--muted); background: var(--empty-bg); }
+
+.hint { margin: 0; color: var(--muted); font-size: .9rem; }
+.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.seat { all: unset; box-sizing: border-box; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
+.seat:hover { border-color: var(--fg); }
+.seat:focus-visible { outline: 3px solid var(--study); outline-offset: 2px; }
+.seat .no { grid-row: span 3; font-family: var(--f-mono); font-weight: 600; font-size: 1.6rem; font-variant-numeric: tabular-nums; width: 2.2ch; text-align: center; }
+.seat .ln { display: flex; gap: 6px; align-items: center; font-size: .82rem; min-width: 0; }
+.seat .ln b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: .75rem; width: 2.4ch; }
+.seat .ln span { padding: 0 7px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat.done { border-color: var(--club); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.scrim { position: fixed; inset: 0; background: rgba(10,15,12,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+.sheet { background: var(--surface); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; box-shadow: var(--shadow); padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; max-height: 92vh; overflow-y: auto; }
+@media (min-width: 640px) { .scrim { align-items: center; } .sheet { border-radius: 18px; } }
+.sheet header { display: flex; justify-content: space-between; align-items: center; }
+.sheet h3 { margin: 0; font-size: 1.25rem; }
+.xbtn { all: unset; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 4px 8px; border-radius: 8px; color: var(--muted); }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom: 8px; }
+.opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.opts input { position: absolute; opacity: 0; pointer-events: none; }
+.opts label { cursor: pointer; text-align: center; padding: 10px 4px; border-radius: 10px; border: 1.5px solid var(--line); font-size: .9rem; font-weight: 500; color: var(--fg); background: var(--surface); }
+.opts input:focus-visible + label { outline: 3px solid var(--study); outline-offset: 1px; }
+.opts input[value="study"]:checked + label { background: var(--study-bg); border-color: var(--study); color: var(--study); }
+.opts input[value="club"]:checked + label  { background: var(--club-bg);  border-color: var(--club);  color: var(--club); }
+.opts input[value="bcast"]:checked + label { background: var(--bcast-bg); border-color: var(--bcast); color: var(--bcast); }
+.opts input[value="after"]:checked + label { background: var(--after-bg); border-color: var(--after); color: var(--after); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: .95rem; }
+.btn.primary { background: var(--ink); color: var(--ink-fg); flex: 1; }
+.btn.ghost { border: 1px solid var(--line); color: var(--muted); }
+.btn:focus-visible { outline: 3px solid var(--study); outline-offset: 2px; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: default; }
+.msg { font-size: .85rem; color: var(--bcast); min-height: 1.2em; margin: 0; }
+
+/* Setup */
+.setup { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; }
+.setup h2 { margin: 0; font-size: 1.1rem; }
+.setup ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--fg); font-size: .92rem; }
+.setup code { font-family: var(--f-mono); font-size: .82rem; background: var(--empty-bg); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.setup input[type=text] { width: 100%; font: inherit; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); }
+.setup input[type=text]:focus { outline: none; border-color: var(--study); }
+.setup p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 640px) {
+  .tally { grid-template-columns: 1fr; }
+  .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board h1 { font-size: 1.3rem; }
+  .clock .val { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="board">
+    <div>
+      <h1>자습 위치판</h1>
+      <div class="date" id="today">—</div>
+    </div>
+    <div class="clocks">
+      <div class="clock"><div class="lbl">현재 시각 (KST)</div><div class="val" id="now">--:--:--</div></div>
+      <div class="clock"><div class="lbl">초기화까지</div><div class="val" id="left">--:--:--</div></div>
+    </div>
+  </section>
+
+  <section class="setup" id="setup" hidden="">
+    <h2>처음 한 번만: 공유 저장소 연결</h2>
+    <ol>
+      <li><code>console.firebase.google.com</code> 에서 구글 계정으로 새 프로젝트를 만드세요 (무료).</li>
+      <li>왼쪽 메뉴 <b>빌드 → Realtime Database → 데이터베이스 만들기</b>, 위치는 아무거나, <b>테스트 모드</b>로 시작.</li>
+      <li><b>규칙</b> 탭에서 내용을 <code>{"rules":{".read":true,".write":true}}</code> 로 바꾸고 게시하세요. (테스트 모드는 30일 후 막히기 때문)</li>
+      <li><b>데이터</b> 탭 맨 위의 주소(<code>https://…firebaseio.com</code> 또는 <code>…firebasedatabase.app</code>)를 복사해 아래에 붙여넣으세요.</li>
+    </ol>
+    <form id="setupForm" novalidate="" style="display:grid; gap:10px">
+      <label for="dbInput" class="hint">데이터베이스 주소</label>
+      <input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" id="dbInput" placeholder="https://my-board-default-rtdb.firebaseio.com">
+      <p class="msg" id="setupMsg"></p>
+      <div class="actions"><button type="submit" class="btn primary" id="setupBtn">연결하기</button></div>
+    </form>
+    <p>연결하면 <b>"친구용 파일 받기"</b> 버튼이 생겨요. 그 파일에는 주소가 들어 있어서, 받은 사람은 열기만 하면 바로 같은 판을 함께 씁니다.</p>
+  </section>
+
+  <div class="status" id="status" role="status"></div>
+
+  <section class="tally" id="tally" aria-label="교시별 인원"></section>
+
+  <div style="display:grid; gap:10px">
+    <div style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between">
+      <p class="hint" id="hint">내 번호를 눌러 8·9·10교시 위치를 고르세요.</p>
+      <div class="legend" id="legend"></div>
+    </div>
+    <section class="seats" id="seats" aria-label="번호별 위치"></section>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" hidden="">
+  <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header>
+      <h3 id="sheetTitle"><span id="sheetNo">1</span>번 위치 선택</h3>
+      <button type="button" class="xbtn" id="closeBtn" aria-label="닫기">✕</button>
+    </header>
+    <div id="periodFields" style="display:grid; gap:16px"></div>
+    <p class="msg" id="sheetMsg"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="clearBtn">모두 비우기</button>
+      <button type="submit" class="btn primary" id="saveBtn">저장</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// ▼ 공유 저장소 주소. 비워 두면 처음 열 때 화면에서 입력할 수 있어요.
+const DB_URL = "https://wichck-d7d65-default-rtdb.firebaseio.com";
+
+(() => {
+  const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML;
+  const N = 18;
+  const PERIODS = [["p8", "8교시"], ["p9", "9교시"], ["p10", "10교시"]];
+  const PLACES = [["study", "학습실"], ["club", "동아리"], ["bcast", "방송부"], ["after", "방과후"]];
+  const PLACE_NAME = Object.fromEntries(PLACES);
+  const LS_KEY = "jaseup-db-url";
+  const $ = id => document.getElementById(id);
+
+  // ---- Korea time ----
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  function seoul() {
+    const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, h: +p.hour, m: +p.minute, s: +p.second, y: +p.year, mo: +p.month, d: +p.day };
+  }
+  const pad = n => String(n).padStart(2, "0");
+  const WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+  // ---- State ----
+  let db = "";               // normalized database URL
+  let rows = {};             // today's entries: {"1": {p8,p9,p10}, ...}
+  let today = seoul().date;
+  let editing = null;
+  let stream = null;
+  let pollTimer = null;
+
+  function normalize(u) {
+    const m = String(u || "").match(/https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/i);
+    return m ? m[0] : "";
+  }
+  function lsGet() { try { return localStorage.getItem(LS_KEY) || ""; } catch (_) { return ""; } }
+  function lsSet(v) { try { localStorage.setItem(LS_KEY, v); } catch (_) {} }
+
+  // ---- Render ----
+  function renderLegend() {
+    const el = $("legend"); el.textContent = "";
+    for (const [k, name] of PLACES) { const c = document.createElement("span"); c.className = "tchip pl-" + k; c.textContent = name; el.append(c); }
+  }
+  function entry(n) { const r = rows[String(n)]; return r && typeof r === "object" ? r : null; }
+
+  function render() {
+    const tally = $("tally"); tally.textContent = "";
+    for (const [pk, plabel] of PERIODS) {
+      const counts = { study: 0, club: 0, bcast: 0, after: 0 }; let none = 0;
+      for (let n = 1; n <= N; n++) { const v = entry(n)?.[pk]; if (v && v in counts) counts[v]++; else none++; }
+      const col = document.createElement("div"); col.className = "tcol";
+      const h = document.createElement("h2"); h.textContent = plabel;
+      const s = document.createElement("span"); s.textContent = `${N - none}/${N}명 체크`; h.append(s);
+      const tr = document.createElement("div"); tr.className = "trow";
+      for (const [k, name] of PLACES) { const c = document.createElement("span"); c.className = "tchip pl-" + k; c.textContent = `${name} ${counts[k]}`; tr.append(c); }
+      const c = document.createElement("span"); c.className = "tchip pl-none"; c.textContent = `미체크 ${none}`; tr.append(c);
+      col.append(h, tr); tally.append(col);
+    }
+    const seats = $("seats"); seats.textContent = "";
+    for (let n = 1; n <= N; n++) {
+      const e = entry(n);
+      const b = document.createElement("button"); b.type = "button"; b.className = "seat";
+      const no = document.createElement("div"); no.className = "no"; no.textContent = n; b.append(no);
+      let filled = 0; const desc = [];
+      for (const [pk, plabel] of PERIODS) {
+        const v = e?.[pk];
+        const ln = document.createElement("div"); ln.className = "ln";
+        const lb = document.createElement("b"); lb.textContent = pk.slice(1);
+        const val = document.createElement("span");
+        if (v && PLACE_NAME[v]) { val.className = "pl-" + v; val.textContent = PLACE_NAME[v]; filled++; desc.push(`${plabel} ${PLACE_NAME[v]}`); }
+        else { val.className = "pl-none"; val.textContent = "—"; desc.push(`${plabel} 미체크`); }
+        ln.append(lb, val); b.append(ln);
+      }
+      if (filled === 3) b.classList.add("done");
+      b.setAttribute("aria-label", `${n}번: ${desc.join(", ")}`);
+      b.addEventListener("click", () => openSheet(n));
+      seats.append(b);
+    }
+  }
+
+  function setStatus(text, warn, withButtons) {
+    const s = $("status"); s.textContent = ""; s.className = "status" + (warn ? " warn" : "");
+    const t = document.createElement("span"); t.textContent = text; s.append(t);
+    if (withButtons && db) {
+      const dl = document.createElement("button"); dl.className = "linkbtn"; dl.type = "button"; dl.textContent = "친구용 파일 받기";
+      dl.addEventListener("click", downloadShareFile); s.append(dl);
+      if (!normalize(DB_URL)) {
+        const ch = document.createElement("button"); ch.className = "linkbtn"; ch.type = "button"; ch.textContent = "저장소 바꾸기";
+        ch.addEventListener("click", () => { $("setup").hidden = false; $("dbInput").value = db; $("dbInput").focus(); }); s.append(ch);
+      }
+    }
+  }
+
+  function tick() {
+    const t = seoul();
+    $("now").textContent = `${pad(t.h)}:${pad(t.m)}:${pad(t.s)}`;
+    const left = 86399 - (t.h * 3600 + t.m * 60 + t.s);
+    $("left").textContent = `${pad(Math.floor(left / 3600))}:${pad(Math.floor(left % 3600 / 60))}:${pad(left % 60)}`;
+    const wd = WD[new Date(Date.UTC(t.y, t.mo - 1, t.d)).getUTCDay()];
+    $("today").textContent = `${t.y}년 ${t.mo}월 ${t.d}일 (${wd}) · 00:00:00 시작 · 23:59:59 초기화`;
+    if (t.date !== today) {      // midnight: new empty board for the new day
+      today = t.date; rows = {};
+      if (editing) closeSheet();
+      render();
+      if (db) connectLive();
+    }
+  }
+
+  // ---- Shared storage (Firebase Realtime Database REST) ----
+  const dayUrl = () => `${db}/days/${today}.json`;
+  let fetching = false, refetchAgain = false;
+  async function refresh() {
+    if (!db) return;
+    if (fetching) { refetchAgain = true; return; }
+    fetching = true;
+    try {
+      const r = await fetch(dayUrl(), { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      rows = (data && typeof data === "object") ? data : {};
+      render();
+      setStatus("실시간 공유 중 · 다른 사람이 체크하면 바로 반영됩니다.", false, true);
+    } catch (e) {
+      setStatus(String(e.message) === "401" || String(e.message) === "403"
+        ? "저장소가 읽기를 막고 있어요. Firebase 규칙을 {\".read\":true,\".write\":true} 로 바꿔 주세요."
+        : "저장소에 연결하지 못했어요. 인터넷 연결을 확인하세요. 몇 초마다 다시 시도합니다.", true, true);
+    } finally {
+      fetching = false;
+      if (refetchAgain) { refetchAgain = false; refresh(); }
+    }
+  }
+  function connectLive() {
+    if (stream) { try { stream.close(); } catch (_) {} stream = null; }
+    clearInterval(pollTimer);
+    refresh();
+    pollTimer = setInterval(refresh, 15000);         // safety net
+    try {
+      stream = new EventSource(dayUrl());              // live updates
+      const onChange = () => refresh();
+      stream.addEventListener("put", onChange);
+      stream.addEventListener("patch", onChange);
+    } catch (_) { /* polling still works */ }
+  }
+
+  async function testDb(u) {
+    const r = await fetch(`${u}/days.json?shallow=true`, { cache: "no-store" });
+    if (r.status === 401 || r.status === 403) throw new Error("rules");
+    if (!r.ok) throw new Error("bad");
+  }
+
+  function downloadShareFile() {
+    const marker = "const DB_URL" + " = \"\";";
+    const html = PRISTINE.replace(marker, "const DB_URL = " + JSON.stringify(db) + ";");
+    const blob = new Blob([html], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "자습 위치판 공유용.html";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  // ---- Sheet ----
+  function buildFields() {
+    const wrap = $("periodFields");
+    for (const [pk, plabel] of PERIODS) {
+      const fs = document.createElement("fieldset");
+      const lg = document.createElement("legend"); lg.textContent = plabel; fs.append(lg);
+      const opts = document.createElement("div"); opts.className = "opts";
+      for (const [k, name] of PLACES) {
+        const id = `opt-${pk}-${k}`;
+        const inp = document.createElement("input"); inp.type = "radio"; inp.name = pk; inp.value = k; inp.id = id;
+        inp.addEventListener("click", () => { if (inp.dataset.was === "1") inp.checked = false; document.querySelectorAll(`input[name="${pk}"]`).forEach(i => i.dataset.was = "0"); });
+        const lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = name;
+        lab.addEventListener("pointerdown", () => { inp.dataset.was = inp.checked ? "1" : "0"; });
+        opts.append(inp, lab);
+      }
+      fs.append(opts); wrap.append(fs);
+    }
+  }
+  function openSheet(n) {
+    editing = n;
+    $("sheetNo").textContent = n;
+    $("sheetMsg").textContent = db ? "" : "먼저 위쪽에서 공유 저장소를 연결해 주세요.";
+    const e = entry(n) || {};
+    for (const [pk] of PERIODS) document.querySelectorAll(`input[name="${pk}"]`).forEach(i => { i.checked = e[pk] === i.value; i.dataset.was = "0"; });
+    $("scrim").hidden = false;
+  }
+  function closeSheet() { $("scrim").hidden = true; const n = editing; editing = null; if (n) $("seats").children[n - 1]?.focus(); }
+
+  let saving = false;
+  async function save(clear) {
+    if (saving || !editing) return;
+    if (!db) { $("sheetMsg").textContent = "먼저 위쪽에서 공유 저장소를 연결해 주세요."; return; }
+    const body = { at: Date.now() }; let any = false;
+    for (const [pk] of PERIODS) {
+      const c = clear ? null : document.querySelector(`input[name="${pk}"]:checked`);
+      if (c) { body[pk] = c.value; any = true; }
+    }
+    const n = editing, date = seoul().date;
+    saving = true; $("saveBtn").textContent = "저장 중…"; $("saveBtn").setAttribute("aria-disabled", "true");
+    try {
+      const url = `${db}/days/${date}/${n}.json`;
+      const r = any ? await fetch(url, { method: "PUT", body: JSON.stringify(body) }) : await fetch(url, { method: "DELETE" });
+      if (!r.ok) throw new Error(r.status);
+      if (any) rows[String(n)] = body; else delete rows[String(n)];
+      render(); closeSheet(); refresh();
+    } catch (e) {
+      $("sheetMsg").textContent = (String(e.message) === "401" || String(e.message) === "403")
+        ? "저장소가 쓰기를 막고 있어요. Firebase 규칙에서 .write 를 true 로 바꿔 주세요."
+        : "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+    } finally {
+      saving = false; $("saveBtn").textContent = "저장"; $("saveBtn").removeAttribute("aria-disabled");
+    }
+  }
+
+  $("sheet").addEventListener("submit", ev => { ev.preventDefault(); save(false); });
+  $("clearBtn").addEventListener("click", () => save(true));
+  $("closeBtn").addEventListener("click", closeSheet);
+  $("scrim").addEventListener("click", ev => { if (ev.target === $("scrim")) closeSheet(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && editing) closeSheet(); });
+
+  $("setupForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const u = normalize($("dbInput").value);
+    if (!u) { $("setupMsg").textContent = "주소 형식이 달라요. https:// 로 시작하고 firebaseio.com 이나 firebasedatabase.app 으로 끝나는 주소를 넣어 주세요."; return; }
+    $("setupMsg").textContent = "연결 확인 중…";
+    try {
+      await testDb(u);
+      db = u; lsSet(u);
+      $("setupMsg").textContent = ""; $("setup").hidden = true;
+      connectLive();
+    } catch (e) {
+      $("setupMsg").textContent = e.message === "rules"
+        ? "연결은 됐지만 규칙이 막고 있어요. 3번 단계처럼 규칙을 바꾸고 게시한 뒤 다시 눌러 주세요."
+        : "연결하지 못했어요. 주소와 인터넷 연결을 확인해 주세요.";
+    }
+  });
+
+  // ---- Boot ----
+  buildFields(); renderLegend(); render(); tick();
+  setInterval(tick, 1000);
+  db = normalize(DB_URL) || normalize(lsGet());
+  if (db) { setStatus("불러오는 중…"); connectLive(); }
+  else { $("setup").hidden = false; setStatus("아직 공유 저장소가 연결되지 않았어요.", true); }
+})();
+</script></body></html>
